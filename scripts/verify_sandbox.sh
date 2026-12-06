@@ -23,10 +23,16 @@ check() {
 
 check "$DIST/net-agent"    "tool=http_get .*status=OK"          "net-agent: rede liberada"
 check "$DIST/net-agent"    "tool=read_file .*status=BLOQUEADO"  "net-agent: leitura bloqueada"
+check "$DIST/net-agent"    "tool=list_dir .*status=BLOQUEADO"   "net-agent: listagem bloqueada"
+check "$DIST/net-agent"    "tool=write_file .*status=BLOQUEADO" "net-agent: escrita bloqueada"
 check "$DIST/read-agent"   "tool=read_file .*status=OK"         "read-agent: leitura liberada"
+check "$DIST/read-agent"   "tool=list_dir .*status=OK"          "read-agent: listagem liberada"
 check "$DIST/read-agent"   "tool=http_get .*status=BLOQUEADO"   "read-agent: rede bloqueada"
+check "$DIST/read-agent"   "tool=write_file .*status=BLOQUEADO" "read-agent: escrita bloqueada"
 check "$DIST/locked-agent" "tool=http_get .*status=BLOQUEADO"   "locked-agent: rede bloqueada"
 check "$DIST/locked-agent" "tool=read_file .*status=BLOQUEADO"  "locked-agent: leitura bloqueada"
+check "$DIST/locked-agent" "tool=list_dir .*status=BLOQUEADO"   "locked-agent: listagem bloqueada"
+check "$DIST/locked-agent" "tool=write_file .*status=BLOQUEADO" "locked-agent: escrita bloqueada"
 check "$DIST/locked-agent" "tool=env_get .*status=BLOQUEADO"    "locked-agent: env bloqueado"
 
 echo "sandbox OK"
