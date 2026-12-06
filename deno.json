@@ -1,0 +1,18 @@
+{
+  "name": "@bkzoka/deno-agent-sandbox",
+  "version": "1.0.0",
+  "exports": "./mod.ts",
+  "tasks": {
+    "check": "deno check mod.ts bin/agent.ts",
+    "test": "deno test tests/",
+    "compile:net": "mkdir -p dist && deno compile --allow-net --output dist/net-agent bin/agent.ts",
+    "compile:read": "mkdir -p dist && deno compile --allow-read --output dist/read-agent bin/agent.ts",
+    "compile:locked": "mkdir -p dist && deno compile --output dist/locked-agent bin/agent.ts",
+    "compile": "deno task compile:net && deno task compile:read && deno task compile:locked",
+    "sandbox": "bash scripts/verify_sandbox.sh",
+    "demo": "deno run bin/agent.ts"
+  },
+  "compilerOptions": {
+    "strict": true
+  }
+}

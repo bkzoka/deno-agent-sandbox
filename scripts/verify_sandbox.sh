@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Comprova que cada binário compilado só tem as permissões gravadas nele.
+set -euo pipefail
+
+DIST="${1:-dist}"
+
+check() {
+  local bin="$1" pattern="$2" label="$3"
+  if [[ ! -x "$bin" ]]; then
+    echo "FAIL binário ausente: $bin"
+    exit 1
+  fi
+  local out
+  out=$("$bin")
+  if echo "$out" | grep -q "$pattern"; then
+    echo "ok   $label"
+  else
+    echo "FAIL $label (esperava: $pattern)"
+    echo "$out"
+    exit 1
+  fi
+}
+
+check "$DIST/net-agent"    "tool=http_get .*status=OK"          "net-agent: rede liberada"
+check "$DIST/net-agent"    "tool=read_file .*status=BLOQUEADO"  "net-agent: leitura bloqueada"
+check "$DIST/read-agent"   "tool=read_file .*status=OK"         "read-agent: leitura liberada"
+check "$DIST/read-agent"   "tool=http_get .*status=BLOQUEADO"   "read-agent: rede bloqueada"
+check "$DIST/locked-agent" "tool=http_get .*status=BLOQUEADO"   "locked-agent: rede bloqueada"
+check "$DIST/locked-agent" "tool=read_file .*status=BLOQUEADO"  "locked-agent: leitura bloqueada"
+check "$DIST/locked-agent" "tool=env_get .*status=BLOQUEADO"    "locked-agent: env bloqueado"
+
+echo "sandbox OK"
