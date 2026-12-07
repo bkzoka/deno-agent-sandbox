@@ -1,6 +1,7 @@
 {
   "name": "@bkzoka/deno-agent-sandbox",
   "version": "1.0.0",
+  "license": "MIT",
   "exports": "./mod.ts",
   "tasks": {
     "check": "deno check mod.ts bin/agent.ts",
@@ -11,6 +12,9 @@
     "compile": "deno task compile:net && deno task compile:read && deno task compile:locked",
     "sandbox": "bash scripts/verify_sandbox.sh",
     "demo": "deno run bin/agent.ts"
+  },
+  "publish": {
+    "include": ["src", "bin", "mod.ts", "README.md", "LICENSE", "deno.json"]
   },
   "compilerOptions": {
     "strict": true
