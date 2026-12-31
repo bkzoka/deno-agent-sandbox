@@ -6,15 +6,15 @@
   "tasks": {
     "check": "deno check mod.ts bin/agent.ts",
     "test": "deno test tests/",
-    "compile:net": "mkdir -p dist && deno compile --allow-net --output dist/net-agent bin/agent.ts",
-    "compile:read": "mkdir -p dist && deno compile --allow-read --output dist/read-agent bin/agent.ts",
+    "compile:net": "mkdir -p dist && deno compile --allow-net=example.com:443 --output dist/net-agent bin/agent.ts",
+    "compile:read": "mkdir -p dist && deno compile --allow-read=./sandbox-data --output dist/read-agent bin/agent.ts",
     "compile:locked": "mkdir -p dist && deno compile --output dist/locked-agent bin/agent.ts",
     "compile": "deno task compile:net && deno task compile:read && deno task compile:locked",
     "sandbox": "bash scripts/verify_sandbox.sh",
     "demo": "deno run bin/agent.ts"
   },
   "publish": {
-    "include": ["src", "bin", "mod.ts", "README.md", "LICENSE", "deno.json"]
+    "include": ["src", "bin", "sandbox-data", "mod.ts", "README.md", "LICENSE", "deno.json"]
   },
   "compilerOptions": {
     "strict": true
