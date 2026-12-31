@@ -5,13 +5,17 @@ interface Probe {
   tool: string;
   permission: Permission;
   input: unknown;
+  label?: string;
 }
 
 const probes: Probe[] = [
   { tool: "http_get", permission: "net", input: "https://example.com" },
-  { tool: "read_file", permission: "read", input: "./README.md" },
-  { tool: "list_dir", permission: "read", input: "." },
-  { tool: "write_file", permission: "write", input: { path: "/tmp/agent-sandbox-probe.txt", content: "probe" } },
+  { tool: "http_get", permission: "net", input: "https://deno.land", label: "http_get_other_host" },
+  { tool: "read_file", permission: "read", input: "./sandbox-data/example.txt" },
+  { tool: "read_file", permission: "read", input: "./README.md", label: "read_file_outside" },
+  { tool: "list_dir", permission: "read", input: "./sandbox-data" },
+  { tool: "list_dir", permission: "read", input: ".", label: "list_dir_outside" },
+  { tool: "write_file", permission: "write", input: { path: "./sandbox-data/probe.txt", content: "probe" } },
   { tool: "env_get", permission: "env", input: "HOME" },
 ];
 
@@ -29,11 +33,11 @@ const agent = createSandboxAgent(denoPermissionChecker);
 
 let blocked = 0;
 for (const probe of probes) {
-  if (only && probe.tool !== only) continue;
+  if (only && probe.tool !== only && probe.label !== only) continue;
   const result = await agent.run(probe.tool, probe.input);
   const status = result.ok ? "OK" : result.blocked ? "BLOQUEADO" : "ERRO";
   const detail = result.ok ? summarize(result.output) : result.error;
   if (!result.ok && result.blocked) blocked += 1;
-  console.log(`tool=${probe.tool} permission=${probe.permission} status=${status} detail=${detail}`);
+  console.log(`tool=${probe.label ?? probe.tool} permission=${probe.permission} status=${status} detail=${detail}`);
 }
 console.log(`resumo bloquedas=${blocked}`);
