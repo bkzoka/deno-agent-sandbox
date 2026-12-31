@@ -4,6 +4,8 @@ export interface Tool<I = unknown, O = unknown> {
   name: string;
   description: string;
   permission: Permission;
+  /** Extrai host, caminho, variável etc. para uma checagem de escopo. */
+  resource?(input: I): string | undefined;
   run(input: I): Promise<O> | O;
 }
 
@@ -13,8 +15,8 @@ export type ToolResult =
 
 /**
  * Agente cujas ferramentas só executam se a permissão exigida estiver
- * concedida no binário. Permissões são gravadas em tempo de compilação
- * (deno compile --allow-*), então não há como escalar em runtime.
+ * concedida no binário. A checagem opcional do recurso restringe o acesso;
+ * ferramentas continuam rodando no mesmo processo e não são isoladas entre si.
  */
 export class SandboxedAgent {
   readonly name: string;
@@ -49,15 +51,18 @@ export class SandboxedAgent {
         error: `ferramenta desconhecida: ${name}`,
       };
     }
-    if (!(await this.#check(tool.permission))) {
-      return {
-        ok: false,
-        tool: name,
-        blocked: true,
-        error: `permissão '${tool.permission}' não concedida`,
-      };
-    }
     try {
+      const resource = tool.resource?.(input);
+      if (!(await this.#check(tool.permission, resource))) {
+        return {
+          ok: false,
+          tool: name,
+          blocked: true,
+          error: `permissão '${tool.permission}' não concedida para o recurso${
+            resource === undefined ? "" : ` '${resource}'`
+          }`,
+        };
+      }
       return { ok: true, tool: name, output: await tool.run(input) };
     } catch (error) {
       return {
